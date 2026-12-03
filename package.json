@@ -1,0 +1,170 @@
+{
+  "name": "margin-notes",
+  "displayName": "Margin Notes",
+  "description": "在编辑器中显示不写入源码的代码边注，代码修改后自动跟随",
+  "version": "0.1.0",
+  "publisher": "islize",
+  "license": "MIT",
+  "icon": "resources/icon.png",
+  "author": {
+    "name": "isLize",
+    "url": "https://github.com/isLize"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/isLize/Margin-Notes.git"
+  },
+  "homepage": "https://github.com/isLize/Margin-Notes#readme",
+  "bugs": {
+    "url": "https://github.com/isLize/Margin-Notes/issues"
+  },
+  "keywords": [
+    "annotation",
+    "comment",
+    "notes",
+    "margin notes",
+    "code annotations"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": false
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "marginNotes.add",
+        "title": "添加注释到当前行",
+        "category": "Margin Notes"
+      },
+      {
+        "command": "marginNotes.edit",
+        "title": "编辑当前行注释",
+        "category": "Margin Notes"
+      },
+      {
+        "command": "marginNotes.delete",
+        "title": "删除当前行注释",
+        "category": "Margin Notes"
+      },
+      {
+        "command": "marginNotes.rebind",
+        "title": "重新绑定未定位注释",
+        "category": "Margin Notes"
+      },
+      {
+        "command": "marginNotes.openConfig",
+        "title": "打开注释配置文件",
+        "category": "Margin Notes"
+      },
+      {
+        "command": "marginNotes.toggleGroup",
+        "title": "切换注释列表分组方式",
+        "category": "Margin Notes",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "marginNotes.editById",
+        "title": "编辑注释",
+        "category": "Margin Notes"
+      },
+      {
+        "command": "marginNotes.deleteById",
+        "title": "删除注释",
+        "category": "Margin Notes"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "marginNotes.add",
+          "group": "marginNotes@1",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "marginNotes.edit",
+          "group": "marginNotes@2",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "marginNotes.delete",
+          "group": "marginNotes@3",
+          "when": "editorTextFocus"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "marginNotes.toggleGroup",
+          "when": "view == marginNotes.list",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "marginNotes.editById",
+          "when": "view == marginNotes.list && viewItem == marginNotes.annotation",
+          "group": "1_modification@1"
+        },
+        {
+          "command": "marginNotes.deleteById",
+          "when": "view == marginNotes.list && viewItem == marginNotes.annotation",
+          "group": "1_modification@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "marginNotes.editById",
+          "when": "false"
+        },
+        {
+          "command": "marginNotes.deleteById",
+          "when": "false"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "marginNotes",
+          "title": "Margin Notes",
+          "icon": "resources/annotations.svg"
+        }
+      ]
+    },
+    "views": {
+      "marginNotes": [
+        {
+          "id": "marginNotes.list",
+          "name": "注释列表"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "marginNotes.list",
+        "contents": "还没有注释。\n把光标放到代码行，执行 [添加注释](command:marginNotes.add)。\n注释保存在 .vscode/annotations.json，不会写入源码。"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -w -p .",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}

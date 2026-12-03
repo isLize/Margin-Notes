@@ -1,0 +1,9 @@
+node_modules/
+out/
+*.vsix
+.vscode-test/
+.vscode/annotations.json
+.screenshots/.tmp
+*.log
+.DS_Store
+Thumbs.db
