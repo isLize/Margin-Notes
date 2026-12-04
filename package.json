@@ -2,7 +2,7 @@
   "name": "margin-notes",
   "displayName": "Margin Notes",
   "description": "在编辑器中显示不写入源码的代码边注，代码修改后自动跟随",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "islize",
   "license": "MIT",
   "icon": "resources/icon.png",
