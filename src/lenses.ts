@@ -20,20 +20,28 @@ export class AnnotationLensProvider implements vscode.CodeLensProvider, vscode.D
     provideCodeLenses(document: vscode.TextDocument): vscode.CodeLens[]
     {
         const lenses: vscode.CodeLens[] = [];
+        if (document.lineCount === 0)
+        {
+            return lenses;
+        }
         for (const record of this.store.getForDocument(document))
         {
-            if (record.orphaned || record.display !== 'above')
+            if (record.display !== 'above')
             {
                 continue;
             }
-            if (record.line < 0 || record.line >= document.lineCount)
-            {
-                continue;
-            }
-            const line = document.lineAt(record.line);
+            // 未定位注释也保留显示在保存行，越界时贴到末行，并用警示文案提示需要修复
+            const lineIndex = Math.min(Math.max(record.line, 0), document.lineCount - 1);
+            const line = document.lineAt(lineIndex);
+            const title = record.orphaned
+                ? `$(warning) [未定位·需修复] // ${annotationPreview(record.text)}`
+                : `// ${annotationPreview(record.text)}`;
+            const tooltip = record.orphaned
+                ? `${record.text}\n\n【未定位·需修复】当前显示在保存的第 ${lineIndex + 1} 行，可能不准确；请把光标放到正确行后执行「重新绑定未定位注释」。`
+                : record.text;
             lenses.push(new vscode.CodeLens(line.range, {
-                title: `// ${annotationPreview(record.text)}`,
-                tooltip: record.text,
+                title,
+                tooltip,
                 command: 'marginNotes.noop'
             }));
         }

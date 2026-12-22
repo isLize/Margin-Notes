@@ -142,7 +142,7 @@ class FileNode extends vscode.TreeItem
         }
         if (orphanCount > 0)
         {
-            this.iconPath = new vscode.ThemeIcon('warning');
+            this.iconPath = warningIcon();
         }
     }
 }
@@ -155,17 +155,19 @@ class AnnotationNode extends vscode.TreeItem
         showPath: boolean
     )
     {
-        super(annotationTag(annotation), vscode.TreeItemCollapsibleState.None);
+        const tag = annotationTag(annotation);
+        // 未定位注释在标签前加醒目前缀，避免和正常注释混淆
+        super(annotation.orphaned ? `[未定位·需修复] ${tag}` : tag, vscode.TreeItemCollapsibleState.None);
         this.id = `marginNotes.annotation:${annotation.id}`;
         this.contextValue = 'marginNotes.annotation';
         this.tooltip = buildTooltip(annotation);
 
         if (annotation.orphaned)
         {
-            this.iconPath = new vscode.ThemeIcon('warning');
+            this.iconPath = warningIcon();
             this.description = showPath
-                ? `${relativePath} (Ln ${annotation.line + 1}) · 未定位`
-                : `未定位 · (Ln ${annotation.line + 1})`;
+                ? `${relativePath} (Ln ${annotation.line + 1})`
+                : `(Ln ${annotation.line + 1})`;
         }
         else
         {
@@ -209,7 +211,18 @@ function buildTooltip(record: AnnotationRecord): vscode.MarkdownString
         }
         markdown.appendText(lines[index]);
     }
+    if (record.orphaned)
+    {
+        markdown.appendMarkdown('  \n\n');
+        markdown.appendText(`【未定位·需修复】当前显示在保存的第 ${record.line + 1} 行，可能不准确；请把光标放到正确行后执行「重新绑定未定位注释」。`);
+    }
     return markdown;
+}
+
+// 未定位警告使用警告色图标，在列表中更醒目
+function warningIcon(): vscode.ThemeIcon
+{
+    return new vscode.ThemeIcon('warning', new vscode.ThemeColor('problemsWarningIcon.foreground'));
 }
 
 function compareRecords(a: AnnotationRecord, b: AnnotationRecord): number

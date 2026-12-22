@@ -44,11 +44,10 @@ export class AnnotationSync implements vscode.Disposable
         const lineChanges = changes.map(change => ({
             startLine: change.range.start.line,
             endLine: change.range.end.line,
+            endCharacter: change.range.end.character,
             addedLines: countNewlines(change.text),
-            insertAtLineStart: change.range.isEmpty
-                && change.range.start.character === 0
-                && change.text.endsWith('\n'),
-            isDeletion: change.text.length === 0
+            isDeletion: change.text.length === 0,
+            textEndsWithNewline: change.text.endsWith('\n')
         }));
         const documentKey = document.uri.toString();
         const severityMap = this.severities.get(documentKey) ?? new Map<string, ChangeSeverity>();

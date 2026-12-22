@@ -7,11 +7,12 @@ export interface LineChange
 {
     startLine: number;
     endLine: number;
+    endCharacter: number;
     addedLines: number;
-    // 纯插入且插入点在该行行首、文本以换行结尾：原行整体下移
-    insertAtLineStart: boolean;
     // 是否为纯删除（替换文本为空）
     isDeletion: boolean;
+    // 替换文本是否以换行结尾，用于判断改动是否在行边界处收尾
+    textEndsWithNewline: boolean;
 }
 
 export interface TrackedLine
@@ -35,22 +36,19 @@ export function trackLine(line: number, changes: LineChange[]): TrackedLine
     for (const change of changes)
     {
         const removedLines = change.endLine - change.startLine;
-        if (line > change.endLine)
+        // 改动在锚定行行首收尾且以行边界结束（如整行删除上一行时 range 结束于本行行首）：
+        // 锚定行字符未被触碰，只是行号平移
+        const endsBeforeLineStart = change.endLine === line
+            && change.endCharacter === 0
+            && (change.isDeletion || change.textEndsWithNewline);
+        if (line > change.endLine || endsBeforeLineStart)
         {
-            // 改动完全在锚定行之前，行号整体平移
+            // 改动完全在锚定行之前（或在行首处收尾），行号整体平移
             shift += change.addedLines - removedLines;
         }
         else if (line >= change.startLine)
         {
-            if (change.insertAtLineStart)
-            {
-                // 在行首插入若干整行，原行向下移动，内容本身没变
-                shift += change.addedLines;
-            }
-            else
-            {
-                severity = maxSeverity(severity, classifyChange(removedLines, change.addedLines, change.isDeletion));
-            }
+            severity = maxSeverity(severity, classifyChange(removedLines, change.addedLines, change.isDeletion));
         }
     }
 

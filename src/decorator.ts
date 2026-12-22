@@ -8,12 +8,28 @@ const PREVIEW_LIMIT = 72;
 export class AnnotationDecorator implements vscode.Disposable
 {
     private readonly decorationType: vscode.TextEditorDecorationType;
+    private readonly orphanDecorationType: vscode.TextEditorDecorationType;
 
     constructor(private readonly store: AnnotationStore)
     {
         this.decorationType = vscode.window.createTextEditorDecorationType({
             after: {
                 color: new vscode.ThemeColor('editorInlayHint.foreground'),
+                fontStyle: 'italic',
+                margin: '0 0 0 1.5em'
+            },
+            rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed
+        });
+        // 未定位注释仍显示在保存行，用警示色、虚线框和概览标尺提示需要修复
+        this.orphanDecorationType = vscode.window.createTextEditorDecorationType({
+            isWholeLine: true,
+            borderWidth: '1px',
+            borderStyle: 'dashed',
+            borderColor: new vscode.ThemeColor('editorWarning.foreground'),
+            overviewRulerColor: new vscode.ThemeColor('editorWarning.foreground'),
+            overviewRulerLane: vscode.OverviewRulerLane.Right,
+            after: {
+                color: new vscode.ThemeColor('editorWarning.foreground'),
                 fontStyle: 'italic',
                 margin: '0 0 0 1.5em'
             },
@@ -32,17 +48,30 @@ export class AnnotationDecorator implements vscode.Disposable
     refresh(editor: vscode.TextEditor): void
     {
         const decorations: vscode.DecorationOptions[] = [];
+        const orphanDecorations: vscode.DecorationOptions[] = [];
         const lineCount = editor.document.lineCount;
 
         for (const record of this.store.getForDocument(editor.document))
         {
-            // 未定位的注释只在侧栏显示；“显示在上一行”的注释由 CodeLens 渲染
-            if (record.orphaned || record.display === 'above' || lineCount === 0)
+            // “显示在上一行”的注释由 CodeLens 渲染
+            if (record.display === 'above' || lineCount === 0)
             {
                 continue;
             }
             const lineIndex = Math.min(Math.max(record.line, 0), lineCount - 1);
             const line = editor.document.lineAt(lineIndex);
+            if (record.orphaned)
+            {
+                // 未定位注释保留在保存行显示，用警示样式提示需要修复
+                orphanDecorations.push({
+                    range: new vscode.Range(line.range.start, line.range.end),
+                    renderOptions: {
+                        after: { contentText: `   [未定位·需修复] // ${annotationPreview(record.text)}` }
+                    },
+                    hoverMessage: buildAnnotationHover(record, true)
+                });
+                continue;
+            }
             decorations.push({
                 range: new vscode.Range(line.range.start, line.range.end),
                 renderOptions: {
@@ -53,11 +82,13 @@ export class AnnotationDecorator implements vscode.Disposable
         }
 
         editor.setDecorations(this.decorationType, decorations);
+        editor.setDecorations(this.orphanDecorationType, orphanDecorations);
     }
 
     dispose(): void
     {
         this.decorationType.dispose();
+        this.orphanDecorationType.dispose();
     }
 }
 
@@ -71,10 +102,15 @@ export function annotationPreview(text: string): string
     return lines.length > 1 ? `${clipped} …` : clipped;
 }
 
-function buildAnnotationHover(record: AnnotationRecord): vscode.MarkdownString
+function buildAnnotationHover(record: AnnotationRecord, orphaned = false): vscode.MarkdownString
 {
     const markdown = new vscode.MarkdownString();
     appendMultilineText(markdown, record.text);
+    if (orphaned)
+    {
+        markdown.appendMarkdown('  \n\n');
+        markdown.appendText(`【未定位·需修复】当前显示在保存的第 ${record.line + 1} 行，可能不准确；请把光标放到正确行后执行「重新绑定未定位注释」。`);
+    }
     return markdown;
 }
 
