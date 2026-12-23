@@ -1,5 +1,6 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { t } from './i18n';
 import { AnnotationStore } from './store';
 import { AnnotationRecord } from './types';
 
@@ -132,8 +133,8 @@ class FileNode extends vscode.TreeItem
 
         const directory = path.posix.dirname(relativePath);
         const summary = orphanCount > 0
-            ? `${count} 条 · ${orphanCount} 未定位`
-            : `${count} 条`;
+            ? t('tree.fileSummaryOrphaned', count, orphanCount)
+            : t('tree.fileSummary', count);
         this.description = directory === '.' ? summary : `${directory} · ${summary}`;
 
         if (fileUri)
@@ -157,7 +158,7 @@ class AnnotationNode extends vscode.TreeItem
     {
         const tag = annotationTag(annotation);
         // 未定位注释在标签前加醒目前缀，避免和正常注释混淆
-        super(annotation.orphaned ? `[未定位·需修复] ${tag}` : tag, vscode.TreeItemCollapsibleState.None);
+        super(annotation.orphaned ? `${t('orphan.prefix')} ${tag}` : tag, vscode.TreeItemCollapsibleState.None);
         this.id = `marginNotes.annotation:${annotation.id}`;
         this.contextValue = 'marginNotes.annotation';
         this.tooltip = buildTooltip(annotation);
@@ -179,7 +180,7 @@ class AnnotationNode extends vscode.TreeItem
 
         this.command = {
             command: 'marginNotes.reveal',
-            title: '跳转到注释',
+            title: t('tree.gotoTitle'),
             arguments: [annotation.id]
         };
     }
@@ -196,7 +197,7 @@ export function annotationTag(record: AnnotationRecord): string
             return trimmed;
         }
     }
-    return '(空注释)';
+    return t('tree.emptyAnnotation');
 }
 
 function buildTooltip(record: AnnotationRecord): vscode.MarkdownString
@@ -214,7 +215,7 @@ function buildTooltip(record: AnnotationRecord): vscode.MarkdownString
     if (record.orphaned)
     {
         markdown.appendMarkdown('  \n\n');
-        markdown.appendText(`[未定位·需修复] 当前显示在保存的第 ${record.line + 1} 行；请把光标放到正确行后执行「重新绑定未定位注释」。`);
+        markdown.appendText(t('orphan.hover', record.line + 1));
     }
     return markdown;
 }

@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { t } from './i18n';
 import { AnnotationStore } from './store';
 import { AnnotationRecord } from './types';
 
@@ -66,7 +67,7 @@ export class AnnotationDecorator implements vscode.Disposable
                 orphanDecorations.push({
                     range: new vscode.Range(line.range.start, line.range.end),
                     renderOptions: {
-                        after: { contentText: `   [未定位·需修复] // ${annotationPreview(record.text)}` }
+                        after: { contentText: `   ${t('orphan.prefix')} // ${annotationPreview(record.text)}` }
                     },
                     hoverMessage: buildAnnotationHover(record, true)
                 });
@@ -109,7 +110,7 @@ function buildAnnotationHover(record: AnnotationRecord, orphaned = false): vscod
     if (orphaned)
     {
         markdown.appendMarkdown('  \n\n');
-        markdown.appendText(`[未定位·需修复] 当前显示在保存的第 ${record.line + 1} 行；请把光标放到正确行后执行「重新绑定未定位注释」。`);
+        markdown.appendText(t('orphan.hover', record.line + 1));
     }
     return markdown;
 }

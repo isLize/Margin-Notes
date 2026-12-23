@@ -1,5 +1,6 @@
 import * as crypto from 'crypto';
 import * as vscode from 'vscode';
+import { isChineseLocale, t } from './i18n';
 import { AnnotationDisplay } from './types';
 
 export interface AnnotationEditorOptions
@@ -80,7 +81,7 @@ export function openAnnotationEditor(options: AnnotationEditorOptions): Promise<
 function buildHtml(options: AnnotationEditorOptions, nonce: string): string
 {
     return `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="${isChineseLocale() ? 'zh-CN' : 'en'}">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';">
@@ -166,17 +167,17 @@ function buildHtml(options: AnnotationEditorOptions, nonce: string): string
 </head>
 <body>
     <pre class="code">${escapeHtml(options.code)}</pre>
-    <textarea id="text" placeholder="输入注释内容，支持多行">${escapeHtml(options.text)}</textarea>
+    <textarea id="text" placeholder="${escapeHtml(t('editor.placeholder'))}">${escapeHtml(options.text)}</textarea>
     <div class="display-options">
-        <span class="label">显示位置</span>
-        <label><input type="radio" name="display" value="trailing"${options.display === 'trailing' ? ' checked' : ''}> 行尾跟随</label>
-        <label><input type="radio" name="display" value="above"${options.display === 'above' ? ' checked' : ''}> 显示在代码上一行</label>
+        <span class="label">${escapeHtml(t('editor.display.label'))}</span>
+        <label><input type="radio" name="display" value="trailing"${options.display === 'trailing' ? ' checked' : ''}> ${escapeHtml(t('editor.display.trailing'))}</label>
+        <label><input type="radio" name="display" value="above"${options.display === 'above' ? ' checked' : ''}> ${escapeHtml(t('editor.display.above'))}</label>
     </div>
     <div class="actions">
-        <span class="tips">Ctrl+Enter 保存 · Esc 取消${options.allowEmptyDelete ? ' · 清空内容保存会删除注释' : ''}</span>
+        <span class="tips">${escapeHtml(t('editor.tips'))}${options.allowEmptyDelete ? escapeHtml(t('editor.tips.emptyDelete')) : ''}</span>
         <div class="buttons">
-            <button id="cancel">取消</button>
-            <button id="save" class="primary">保存</button>
+            <button id="cancel">${escapeHtml(t('editor.cancel'))}</button>
+            <button id="save" class="primary">${escapeHtml(t('editor.save'))}</button>
         </div>
     </div>
     <script nonce="${nonce}">

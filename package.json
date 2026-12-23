@@ -1,8 +1,8 @@
 {
   "name": "margin-notes",
   "displayName": "Margin Notes",
-  "description": "在编辑器中显示不写入源码的代码边注，代码修改后自动跟随",
-  "version": "0.1.3",
+  "description": "%description%",
+  "version": "0.1.4",
   "publisher": "islize",
   "license": "MIT",
   "icon": "resources/icon.png",
@@ -45,43 +45,43 @@
     "commands": [
       {
         "command": "marginNotes.add",
-        "title": "添加注释到当前行",
+        "title": "%command.add.title%",
         "category": "Margin Notes"
       },
       {
         "command": "marginNotes.edit",
-        "title": "编辑当前行注释",
+        "title": "%command.edit.title%",
         "category": "Margin Notes"
       },
       {
         "command": "marginNotes.delete",
-        "title": "删除当前行注释",
+        "title": "%command.delete.title%",
         "category": "Margin Notes"
       },
       {
         "command": "marginNotes.rebind",
-        "title": "重新绑定未定位注释",
+        "title": "%command.rebind.title%",
         "category": "Margin Notes"
       },
       {
         "command": "marginNotes.openConfig",
-        "title": "打开注释配置文件",
+        "title": "%command.openConfig.title%",
         "category": "Margin Notes"
       },
       {
         "command": "marginNotes.toggleGroup",
-        "title": "切换注释列表分组方式",
+        "title": "%command.toggleGroup.title%",
         "category": "Margin Notes",
         "icon": "$(list-tree)"
       },
       {
         "command": "marginNotes.editById",
-        "title": "编辑注释",
+        "title": "%command.editById.title%",
         "category": "Margin Notes"
       },
       {
         "command": "marginNotes.deleteById",
-        "title": "删除注释",
+        "title": "%command.deleteById.title%",
         "category": "Margin Notes"
       }
     ],
@@ -137,7 +137,7 @@
       "activitybar": [
         {
           "id": "marginNotes",
-          "title": "注释列表",
+          "title": "%view.container.title%",
           "icon": "resources/annotations.svg"
         }
       ]
@@ -146,14 +146,14 @@
       "marginNotes": [
         {
           "id": "marginNotes.list",
-          "name": "注释列表"
+          "name": "%view.list.name%"
         }
       ]
     },
     "viewsWelcome": [
       {
         "view": "marginNotes.list",
-        "contents": "还没有注释。\n把光标放到代码行，执行 [添加注释](command:marginNotes.add)。\n注释保存在 .vscode/annotations.json，不会写入源码。"
+        "contents": "%viewsWelcome.list.contents%"
       }
     ]
   },

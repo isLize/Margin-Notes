@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { annotationPreview } from './decorator';
+import { t } from './i18n';
 import { AnnotationStore } from './store';
 
 // “显示在代码上一行”的注释通过 CodeLens 渲染在锚定行上方。
@@ -34,10 +35,10 @@ export class AnnotationLensProvider implements vscode.CodeLensProvider, vscode.D
             const lineIndex = Math.min(Math.max(record.line, 0), document.lineCount - 1);
             const line = document.lineAt(lineIndex);
             const title = record.orphaned
-                ? `$(warning) [未定位·需修复] // ${annotationPreview(record.text)}`
+                ? `$(warning) ${t('orphan.prefix')} // ${annotationPreview(record.text)}`
                 : `// ${annotationPreview(record.text)}`;
             const tooltip = record.orphaned
-                ? `${record.text}\n\n【未定位·需修复】当前显示在保存的第 ${lineIndex + 1} 行，可能不准确；请把光标放到正确行后执行「重新绑定未定位注释」。`
+                ? `${record.text}\n\n${t('orphan.lensTooltip', lineIndex + 1)}`
                 : record.text;
             lenses.push(new vscode.CodeLens(line.range, {
                 title,

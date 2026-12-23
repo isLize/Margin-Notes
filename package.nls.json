@@ -1,0 +1,14 @@
+{
+  "description": "Display code annotations in the editor without writing them into source code, and keep them attached as code changes",
+  "command.add.title": "Add Annotation to Current Line",
+  "command.edit.title": "Edit Annotation on Current Line",
+  "command.delete.title": "Delete Annotation on Current Line",
+  "command.rebind.title": "Rebind Orphaned Annotation",
+  "command.openConfig.title": "Open Annotations File",
+  "command.toggleGroup.title": "Toggle Annotation List Grouping",
+  "command.editById.title": "Edit Annotation",
+  "command.deleteById.title": "Delete Annotation",
+  "view.container.title": "Annotation List",
+  "view.list.name": "Annotation List",
+  "viewsWelcome.list.contents": "No annotations yet.\nPlace the cursor on a code line and run [Add Annotation](command:marginNotes.add).\nAnnotations are stored in .vscode/annotations.json and never written into source code."
+}

@@ -1,6 +1,7 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { Fingerprint } from './anchors';
+import { t } from './i18n';
 import { AnnotationDisplay, AnnotationFile, AnnotationRecord } from './types';
 
 const CONFIG_DIRECTORY = '.vscode';
@@ -487,7 +488,7 @@ export class AnnotationStore implements vscode.Disposable
         }
         catch (error)
         {
-            void vscode.window.showErrorMessage(`写入注释配置失败：${String(error)}`);
+            void vscode.window.showErrorMessage(t('error.writeConfigFailed', String(error)));
         }
     }
 }

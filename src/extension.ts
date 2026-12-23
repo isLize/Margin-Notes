@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import { captureFingerprint, splitLines } from './anchors';
 import { AnnotationDecorator } from './decorator';
 import { openAnnotationEditor } from './editor';
+import { t } from './i18n';
 import { AnnotationLensProvider } from './lenses';
 import { AnnotationStore } from './store';
 import { AnnotationSync } from './sync';
@@ -27,7 +28,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
         treeDataProvider: treeProvider,
         showCollapseAll: true
     });
-    treeView.description = treeProvider.isGrouped() ? '按文件' : '全部';
+    treeView.description = treeProvider.isGrouped() ? t('view.groupByFile') : t('view.all');
 
     // 活动栏图标角标：存在未定位注释时显示故障数量，否则显示注释总数
     const updateBadge = (): void =>
@@ -40,8 +41,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
         }
         const orphanCount = records.filter(record => record.orphaned).length;
         treeView.badge = orphanCount > 0
-            ? { value: orphanCount, tooltip: `${orphanCount} 条未定位注释（共 ${records.length} 条）` }
-            : { value: records.length, tooltip: `共 ${records.length} 条注释` };
+            ? { value: orphanCount, tooltip: t('badge.orphaned', orphanCount, records.length) }
+            : { value: records.length, tooltip: t('badge.total', records.length) };
     };
     updateBadge();
 
@@ -105,12 +106,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
         const editor = vscode.window.activeTextEditor;
         if (!editor)
         {
-            void vscode.window.showInformationMessage('请先打开一个文件');
+            void vscode.window.showInformationMessage(t('info.openFileFirst'));
             return undefined;
         }
         if (editor.document.uri.scheme !== 'file')
         {
-            void vscode.window.showInformationMessage('Margin Notes 只支持磁盘上的文件');
+            void vscode.window.showInformationMessage(t('info.onlyDiskFiles'));
             return undefined;
         }
         return editor;
@@ -120,11 +121,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
     {
         if (record.line >= editor.document.lineCount)
         {
-            void vscode.window.showInformationMessage('注释所在行已不存在，请先重新绑定');
+            void vscode.window.showInformationMessage(t('info.lineMissing'));
             return;
         }
         const text = await openAnnotationEditor({
-            title: `编辑注释 · ${path.basename(editor.document.fileName)}:${record.line + 1}`,
+            title: t('editor.title.edit', `${path.basename(editor.document.fileName)}:${record.line + 1}`),
             code: editor.document.lineAt(record.line).text,
             text: record.text,
             display: record.display ?? 'trailing',
@@ -161,12 +162,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
         }
         catch
         {
-            void vscode.window.showInformationMessage('无法打开文件，注释所在文件可能已被删除');
+            void vscode.window.showInformationMessage(t('info.openFileFailed'));
             return;
         }
         const line = Math.min(Math.max(found.record.line, 0), Math.max(document.lineCount - 1, 0));
         const text = await openAnnotationEditor({
-            title: `编辑注释 · ${path.basename(document.fileName)}:${line + 1}`,
+            title: t('editor.title.edit', `${path.basename(document.fileName)}:${line + 1}`),
             code: document.lineAt(line).text,
             text: found.record.text,
             display: found.record.display ?? 'trailing',
@@ -198,8 +199,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
         }
         const rawTag = annotationTag(found.record);
         const tag = rawTag.length > 24 ? `${rawTag.slice(0, 23)}…` : rawTag;
-        const answer = await vscode.window.showWarningMessage(`删除注释「${tag}」？`, { modal: true }, '删除');
-        if (answer === '删除')
+        const deleteLabel = t('confirm.deleteButton');
+        const answer = await vscode.window.showWarningMessage(
+            t('confirm.deleteAnnotation', tag),
+            { modal: true },
+            deleteLabel
+        );
+        if (answer === deleteLabel)
         {
             annotationStore.removeById(found.record.id);
         }
@@ -277,7 +283,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
                 return;
             }
             const text = await openAnnotationEditor({
-                title: `添加注释 · ${path.basename(editor.document.fileName)}:${line + 1}`,
+                title: t('editor.title.add', `${path.basename(editor.document.fileName)}:${line + 1}`),
                 code: editor.document.lineAt(line).text,
                 text: '',
                 display: 'trailing'
@@ -304,7 +310,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
             const record = findRecord(editor.document, editor.selection.active.line);
             if (!record)
             {
-                void vscode.window.showInformationMessage('当前行没有注释');
+                void vscode.window.showInformationMessage(t('info.noAnnotationOnLine'));
                 return;
             }
             await editRecord(editor, record);
@@ -319,15 +325,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
             const record = findRecord(editor.document, editor.selection.active.line);
             if (!record)
             {
-                void vscode.window.showInformationMessage('当前行没有注释');
+                void vscode.window.showInformationMessage(t('info.noAnnotationOnLine'));
                 return;
             }
+            const deleteLabel = t('confirm.deleteButton');
             const answer = await vscode.window.showWarningMessage(
-                `删除第 ${record.line + 1} 行的注释？`,
+                t('confirm.deleteLineAnnotation', record.line + 1),
                 { modal: true },
-                '删除'
+                deleteLabel
             );
-            if (answer === '删除')
+            if (answer === deleteLabel)
             {
                 annotationStore.remove(editor.document, record.id);
             }
@@ -342,16 +349,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
             const orphans = annotationStore.getForDocument(editor.document).filter(record => record.orphaned);
             if (orphans.length === 0)
             {
-                void vscode.window.showInformationMessage('当前文件没有未定位的注释');
+                void vscode.window.showInformationMessage(t('info.noOrphanedInFile'));
                 return;
             }
             const picked = await vscode.window.showQuickPick(
                 orphans.map(record => ({
                     label: record.text,
-                    description: `原第 ${record.line + 1} 行`,
+                    description: t('rebind.originalLine', record.line + 1),
                     record
                 })),
-                { title: '选择要绑定到当前光标的注释' }
+                { title: t('rebind.pickTitle') }
             );
             if (!picked)
             {
@@ -373,7 +380,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
             const uri = await annotationStore.ensureConfigFile();
             if (!uri)
             {
-                void vscode.window.showInformationMessage('请先打开一个工作区文件夹');
+                void vscode.window.showInformationMessage(t('info.openWorkspaceFirst'));
                 return;
             }
             await vscode.window.showTextDocument(uri);
@@ -382,7 +389,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
         {
             const grouped = !treeProvider.isGrouped();
             treeProvider.setGrouped(grouped);
-            treeView.description = grouped ? '按文件' : '全部';
+            treeView.description = grouped ? t('view.groupByFile') : t('view.all');
             await context.workspaceState.update('marginNotes.groupByFile', grouped);
         }),
         vscode.commands.registerCommand('marginNotes.editById', async (argument: unknown) =>
@@ -425,7 +432,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
             }
             catch
             {
-                void vscode.window.showInformationMessage('无法打开文件，注释所在文件可能已被删除');
+                void vscode.window.showInformationMessage(t('info.openFileFailed'));
             }
         })
     );
