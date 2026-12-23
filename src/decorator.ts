@@ -109,7 +109,7 @@ function buildAnnotationHover(record: AnnotationRecord, orphaned = false): vscod
     if (orphaned)
     {
         markdown.appendMarkdown('  \n\n');
-        markdown.appendText(`【未定位·需修复】当前显示在保存的第 ${record.line + 1} 行，可能不准确；请把光标放到正确行后执行「重新绑定未定位注释」。`);
+        markdown.appendText(`[未定位·需修复] 当前显示在保存的第 ${record.line + 1} 行；请把光标放到正确行后执行「重新绑定未定位注释」。`);
     }
     return markdown;
 }

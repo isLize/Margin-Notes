@@ -29,6 +29,22 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
     });
     treeView.description = treeProvider.isGrouped() ? '按文件' : '全部';
 
+    // 活动栏图标角标：存在未定位注释时显示故障数量，否则显示注释总数
+    const updateBadge = (): void =>
+    {
+        const records = annotationStore.getAll();
+        if (records.length === 0)
+        {
+            treeView.badge = undefined;
+            return;
+        }
+        const orphanCount = records.filter(record => record.orphaned).length;
+        treeView.badge = orphanCount > 0
+            ? { value: orphanCount, tooltip: `${orphanCount} 条未定位注释（共 ${records.length} 条）` }
+            : { value: records.length, tooltip: `共 ${records.length} 条注释` };
+    };
+    updateBadge();
+
     // “显示在上一行”的注释通过 CodeLens 渲染，点击不触发编辑
     const lensProvider = new AnnotationLensProvider(annotationStore);
     const lensRegistration = vscode.languages.registerCodeLensProvider({ scheme: 'file' }, lensProvider);
@@ -244,6 +260,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
         {
             scheduleDecorationRefresh();
             treeProvider.refresh();
+            updateBadge();
         }),
         vscode.commands.registerCommand('marginNotes.add', async () =>
         {
