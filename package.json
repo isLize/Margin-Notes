@@ -137,7 +137,7 @@
       "activitybar": [
         {
           "id": "marginNotes",
-          "title": "Margin Notes",
+          "title": "注释列表",
           "icon": "resources/annotations.svg"
         }
       ]
