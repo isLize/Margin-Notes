@@ -6,9 +6,11 @@
   "command.rebind.title": "重新绑定未定位注释",
   "command.openConfig.title": "打开注释配置文件",
   "command.toggleGroup.title": "切换注释列表分组方式",
+  "command.openSettings.title": "打开颜色设置",
   "command.editById.title": "编辑注释",
   "command.deleteById.title": "删除注释",
   "view.container.title": "注释列表",
   "view.list.name": "注释列表",
-  "viewsWelcome.list.contents": "还没有注释。\n把光标放到代码行，执行 [添加注释](command:marginNotes.add)。\n注释保存在 .vscode/annotations.json，不会写入源码。"
+  "viewsWelcome.list.contents": "还没有注释。\n把光标放到代码行，执行 [添加注释](command:marginNotes.add)。\n注释保存在 .vscode/annotations.json，不会写入源码。",
+  "config.annotationColor.description": "行尾注释在编辑器中的文字颜色（显示在代码上一行的注释由 CodeLens 渲染，颜色跟随编辑器主题）。"
 }

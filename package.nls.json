@@ -6,9 +6,11 @@
   "command.rebind.title": "Rebind Orphaned Annotation",
   "command.openConfig.title": "Open Annotations File",
   "command.toggleGroup.title": "Toggle Annotation List Grouping",
+  "command.openSettings.title": "Open Color Settings",
   "command.editById.title": "Edit Annotation",
   "command.deleteById.title": "Delete Annotation",
   "view.container.title": "Annotation List",
   "view.list.name": "Annotation List",
-  "viewsWelcome.list.contents": "No annotations yet.\nPlace the cursor on a code line and run [Add Annotation](command:marginNotes.add).\nAnnotations are stored in .vscode/annotations.json and never written into source code."
+  "viewsWelcome.list.contents": "No annotations yet.\nPlace the cursor on a code line and run [Add Annotation](command:marginNotes.add).\nAnnotations are stored in .vscode/annotations.json and never written into source code.",
+  "config.annotationColor.description": "Text color of trailing annotations in the editor (annotations shown above the line are rendered as CodeLens and follow the editor theme color)."
 }

@@ -2,7 +2,7 @@
   "name": "margin-notes",
   "displayName": "Margin Notes",
   "description": "%description%",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "islize",
   "license": "MIT",
   "icon": "resources/icon.png",
@@ -75,6 +75,12 @@
         "icon": "$(list-tree)"
       },
       {
+        "command": "marginNotes.openSettings",
+        "title": "%command.openSettings.title%",
+        "category": "Margin Notes",
+        "icon": "$(gear)"
+      },
+      {
         "command": "marginNotes.editById",
         "title": "%command.editById.title%",
         "category": "Margin Notes"
@@ -107,7 +113,12 @@
         {
           "command": "marginNotes.toggleGroup",
           "when": "view == marginNotes.list",
-          "group": "navigation"
+          "group": "navigation@1"
+        },
+        {
+          "command": "marginNotes.openSettings",
+          "when": "view == marginNotes.list",
+          "group": "navigation@2"
         }
       ],
       "view/item/context": [
@@ -155,7 +166,19 @@
         "view": "marginNotes.list",
         "contents": "%viewsWelcome.list.contents%"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Margin Notes",
+      "properties": {
+        "marginNotes.annotationColor": {
+          "type": "string",
+          "default": "#6a9955",
+          "format": "color-hex",
+          "scope": "application",
+          "description": "%config.annotationColor.description%"
+        }
+      }
+    }
   },
   "scripts": {
     "compile": "tsc -p .",

@@ -392,6 +392,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void>
             treeView.description = grouped ? t('view.groupByFile') : t('view.all');
             await context.workspaceState.update('marginNotes.groupByFile', grouped);
         }),
+        vscode.commands.registerCommand('marginNotes.openSettings', async () =>
+        {
+            await vscode.commands.executeCommand('workbench.action.openSettings', 'marginNotes.annotationColor');
+        }),
         vscode.commands.registerCommand('marginNotes.editById', async (argument: unknown) =>
         {
             const id = idFromTreeItem(argument);

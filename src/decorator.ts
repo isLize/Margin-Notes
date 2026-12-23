@@ -4,23 +4,20 @@ import { AnnotationStore } from './store';
 import { AnnotationRecord } from './types';
 
 const PREVIEW_LIMIT = 72;
+// 行尾注释默认颜色，与 VS Code Dark+ 主题的注释绿一致
+const DEFAULT_ANNOTATION_COLOR = '#6a9955';
+const HEX_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 
 // 用行尾虚影（after 装饰）渲染注释，不修改文档内容
 export class AnnotationDecorator implements vscode.Disposable
 {
-    private readonly decorationType: vscode.TextEditorDecorationType;
+    private decorationType: vscode.TextEditorDecorationType;
     private readonly orphanDecorationType: vscode.TextEditorDecorationType;
+    private readonly configListener: vscode.Disposable;
 
     constructor(private readonly store: AnnotationStore)
     {
-        this.decorationType = vscode.window.createTextEditorDecorationType({
-            after: {
-                color: new vscode.ThemeColor('editorInlayHint.foreground'),
-                fontStyle: 'italic',
-                margin: '0 0 0 1.5em'
-            },
-            rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed
-        });
+        this.decorationType = createTrailingDecorationType(resolveAnnotationColor());
         // 未定位注释仍显示在保存行，用警示色、虚线框和概览标尺提示需要修复
         this.orphanDecorationType = vscode.window.createTextEditorDecorationType({
             isWholeLine: true,
@@ -31,10 +28,21 @@ export class AnnotationDecorator implements vscode.Disposable
             overviewRulerLane: vscode.OverviewRulerLane.Right,
             after: {
                 color: new vscode.ThemeColor('editorWarning.foreground'),
-                fontStyle: 'italic',
+                fontStyle: 'normal',
                 margin: '0 0 0 1.5em'
             },
             rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed
+        });
+        // 装饰类型创建后颜色不可修改，配置变化时重建
+        this.configListener = vscode.workspace.onDidChangeConfiguration(event =>
+        {
+            if (!event.affectsConfiguration('marginNotes.annotationColor'))
+            {
+                return;
+            }
+            this.decorationType.dispose();
+            this.decorationType = createTrailingDecorationType(resolveAnnotationColor());
+            this.refreshVisible();
         });
     }
 
@@ -90,7 +98,30 @@ export class AnnotationDecorator implements vscode.Disposable
     {
         this.decorationType.dispose();
         this.orphanDecorationType.dispose();
+        this.configListener.dispose();
     }
+}
+
+function resolveAnnotationColor(): string
+{
+    const configured = vscode.workspace
+        .getConfiguration('marginNotes')
+        .get<string>('annotationColor', DEFAULT_ANNOTATION_COLOR);
+    const trimmed = (configured ?? '').trim();
+    // 配置值非法时回退到默认颜色，避免装饰失效
+    return HEX_COLOR_PATTERN.test(trimmed) ? trimmed : DEFAULT_ANNOTATION_COLOR;
+}
+
+function createTrailingDecorationType(color: string): vscode.TextEditorDecorationType
+{
+    return vscode.window.createTextEditorDecorationType({
+        after: {
+            color,
+            fontStyle: 'normal',
+            margin: '0 0 0 1.5em'
+        },
+        rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed
+    });
 }
 
 export function annotationPreview(text: string): string

@@ -15,6 +15,7 @@ Display code annotations in the VS Code editor **without writing them into your 
 - Orphaned annotations never disappear: in the editor they are still shown at the saved line with a warning-colored dashed border and `[Orphaned · Needs Fix]` text (or a warning CodeLens in above mode); in the sidebar they get a warning icon and prefix, so you can review and rebind them
 - Sidebar annotation list: grouped by file or shown as a flat list, click to jump, right-click to edit / delete
 - Activity bar badge: shows the total annotation count normally, or the orphaned count when orphaned annotations exist, and returns to the total once fixed
+- Annotation color is customizable (default `#6a9955`): click the gear button in the annotation list title bar to open the color setting; the value is stored in your user settings, not in the project
 - The first line of an annotation is used as its list label for quick lookup
 
 ### Usage
@@ -72,6 +73,7 @@ Author: isLize
 - 未定位注释不会隐藏：编辑器中按保存行号保留显示（警告色虚线框与 `[未定位·需修复]` 文案，代码上一行模式使用警告 CodeLens），侧栏使用警告色图标与醒目标签前缀，便于确认后重新绑定
 - 侧栏注释列表：按文件分组或全部显示，单击跳转，右键编辑 / 删除
 - 活动栏图标角标：正常时显示注释总数，存在未定位注释时显示故障数量，修复后恢复总数
+- 注释颜色可自定义（默认 `#6a9955`）：点击注释列表标题栏齿轮按钮打开颜色设置，配置保存在用户设置中，不写入项目目录
 - 首行文本作为列表标签，便于快速查找
 
 ### 使用
